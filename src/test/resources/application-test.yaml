@@ -1,0 +1,19 @@
+# 벤치마크 프로파일 — SQL 로깅이 성능 측정을 왜곡하므로 끈다.
+# main application.yaml 위에 profile 오버라이드로 merge 된다(@ActiveProfiles("test")).
+spring:
+  datasource:
+    hikari:
+      # 기본 10이면 수천 스레드여도 동시 DB 작업이 10개로 막혀 락 차이가 안 드러남.
+      # 커넥션 획득 병목을 풀어 락 자체의 경쟁을 측정한다(MySQL max_connections와 함께 상향).
+      maximum-pool-size: 100
+      connection-timeout: 60000
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+logging:
+  level:
+    org.hibernate.SQL: warn
+    org.hibernate.orm.jdbc.bind: warn
+    org.hibernate.orm.jdbc.extract: warn

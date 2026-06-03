@@ -12,7 +12,10 @@ class TestcontainersConfiguration {
 	@Bean
 	@ServiceConnection
 	MySQLContainer mysqlContainer() {
-		return new MySQLContainer(DockerImageName.parse("mysql:latest"));
+		// 재현성을 위해 부동 태그(latest) 대신 버전 고정.
+		// max_connections 상향 — Hikari 풀(100)이 커넥션을 확보할 수 있도록(기본 151).
+		return new MySQLContainer(DockerImageName.parse("mysql:8.0.40"))
+				.withCommand("--max-connections=300");
 	}
 
 }
